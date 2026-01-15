@@ -1,0 +1,6 @@
+{
+  "session": "default",
+  "url": "http://host.docker.internal:5176/api/webhooks/whatsapp",
+  "events": ["message", "message.any"],
+  "enabled": true
+}

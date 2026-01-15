@@ -1,0 +1,37 @@
+{
+  "name": "Welcome Flow",
+  "description": "Test welcome flow",
+  "workspaceId": "48e5936a-084a-4b36-9db5-9b8dde8167ed",
+  "isActive": true,
+  "flowData": {
+    "nodes": [
+      {
+        "id": "start-1",
+        "type": "START",
+        "position": { "x": 100, "y": 100 },
+        "data": { "label": "Start" }
+      },
+      {
+        "id": "msg-1",
+        "type": "SEND_MESSAGE",
+        "position": { "x": 100, "y": 200 },
+        "data": {
+          "label": "Welcome Message",
+          "message": "Hello! Welcome to our service. How can I help you today?"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "source": "start-1",
+        "target": "msg-1"
+      }
+    ],
+    "triggers": [
+      {
+        "type": "keyword",
+        "value": "hello,hi,hey,start"
+      }
+    ]
+  }
+}

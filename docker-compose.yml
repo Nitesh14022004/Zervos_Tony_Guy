@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # Backend API Server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zervos-backend
+    ports:
+      - "5001:5001"
+    environment:
+      - NODE_ENV=production
+      - PORT=5001
+      - DATABASE_URL=${DATABASE_URL}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - WHATSAPP_VERIFY_TOKEN=${WHATSAPP_VERIFY_TOKEN}
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    depends_on:
+      - waha
+    restart: unless-stopped
+    networks:
+      - zervos-network
+
+  # Frontend Client
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: zervos-frontend
+    ports:
+      - "5176:5176"
+    environment:
+      - NODE_ENV=production
+      - VITE_API_URL=http://localhost:5001
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - zervos-network
+
+  # WAHA - WhatsApp HTTP API
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: waha
+    ports:
+      - "3000:3000"
+    environment:
+      - WHATSAPP_HOOK_URL=http://backend:5001/api/webhooks/whatsapp
+      - WHATSAPP_HOOK_EVENTS=message,message.any,state.change,group.join
+      - DEBUG=1
+    volumes:
+      - waha_data:/app/.sessions
+    restart: unless-stopped
+    networks:
+      - zervos-network
+
+  # Ngrok for webhook tunneling (optional - for development)
+  # ngrok:
+  #   image: ngrok/ngrok:latest
+  #   container_name: zervos-ngrok
+  #   ports:
+  #     - "4040:4040"
+  #   environment:
+  #     - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+  #   command: http backend:5001
+  #   depends_on:
+  #     - backend
+  #   restart: unless-stopped
+  #   networks:
+  #     - zervos-network
+
+networks:
+  zervos-network:
+    driver: bridge
+
+volumes:
+  waha_data:
+    driver: local
